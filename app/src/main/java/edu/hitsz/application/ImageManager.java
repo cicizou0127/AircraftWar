@@ -56,31 +56,43 @@ public class ImageManager {
     /** 防止重复解码，整个进程只解一次 */
     private static boolean inited = false;
 
+    /**
+     * 按图片原始像素解码，禁止系统按屏幕密度放大。
+     * res/drawable 是 mdpi(160dpi) 基准目录，若不关掉 inScaled，
+     * 在 480dpi 的手机上 Bitmap 会被放大 3 倍，导致背景只显示一小块、
+     * 飞机过大，并且碰撞判定框随 Bitmap 尺寸一起变大。
+     */
+    private static Bitmap load(Resources res, int id) {
+        BitmapFactory.Options opts = new BitmapFactory.Options();
+        opts.inScaled = false;
+        return BitmapFactory.decodeResource(res, id, opts);
+    }
+
     public static synchronized void init(Context context) {
         if (inited) {
             return;
         }
         Resources res = context.getApplicationContext().getResources();
 
-        BACKGROUND_EASY   = BitmapFactory.decodeResource(res, R.drawable.bg);
-        BACKGROUND_NORMAL = BitmapFactory.decodeResource(res, R.drawable.bg2);
-        BACKGROUND_HARD   = BitmapFactory.decodeResource(res, R.drawable.bg3);
+        BACKGROUND_EASY   = load(res, R.drawable.bg);
+        BACKGROUND_NORMAL = load(res, R.drawable.bg2);
+        BACKGROUND_HARD   = load(res, R.drawable.bg3);
 
-        HERO_IMAGE           = BitmapFactory.decodeResource(res, R.drawable.hero);
-        MOB_ENEMY_IMAGE      = BitmapFactory.decodeResource(res, R.drawable.mob);
-        ELITE_ENEMY_IMAGE    = BitmapFactory.decodeResource(res, R.drawable.elite);
-        ADVANCED_ENEMY_IMAGE = BitmapFactory.decodeResource(res, R.drawable.elite_plus);
-        ACE_ENEMY_IMAGE      = BitmapFactory.decodeResource(res, R.drawable.elite_pro);
-        BOSS_ENEMY_IMAGE     = BitmapFactory.decodeResource(res, R.drawable.boss);
+        HERO_IMAGE           = load(res, R.drawable.hero);
+        MOB_ENEMY_IMAGE      = load(res, R.drawable.mob);
+        ELITE_ENEMY_IMAGE    = load(res, R.drawable.elite);
+        ADVANCED_ENEMY_IMAGE = load(res, R.drawable.elite_plus);
+        ACE_ENEMY_IMAGE      = load(res, R.drawable.elite_pro);
+        BOSS_ENEMY_IMAGE     = load(res, R.drawable.boss);
 
-        BLOOD_PROP_IMAGE     = BitmapFactory.decodeResource(res, R.drawable.prop_blood);
-        FIRE_PROP_IMAGE      = BitmapFactory.decodeResource(res, R.drawable.prop_bullet);
-        FIRE_PLUS_PROP_IMAGE = BitmapFactory.decodeResource(res, R.drawable.prop_bullet_plus);
-        BOMB_PROP_IMAGE      = BitmapFactory.decodeResource(res, R.drawable.prop_bomb);
-        FREEZE_PROP_IMAGE    = BitmapFactory.decodeResource(res, R.drawable.prop_freeze);
+        BLOOD_PROP_IMAGE     = load(res, R.drawable.prop_blood);
+        FIRE_PROP_IMAGE      = load(res, R.drawable.prop_bullet);
+        FIRE_PLUS_PROP_IMAGE = load(res, R.drawable.prop_bullet_plus);
+        BOMB_PROP_IMAGE      = load(res, R.drawable.prop_bomb);
+        FREEZE_PROP_IMAGE    = load(res, R.drawable.prop_freeze);
 
-        HERO_BULLET_IMAGE  = BitmapFactory.decodeResource(res, R.drawable.bullet_hero);
-        ENEMY_BULLET_IMAGE = BitmapFactory.decodeResource(res, R.drawable.bullet_enemy);
+        HERO_BULLET_IMAGE  = load(res, R.drawable.bullet_hero);
+        ENEMY_BULLET_IMAGE = load(res, R.drawable.bullet_enemy);
 
         CLASSNAME_IMAGE_MAP.put(HeroAircraft.class.getName(), HERO_IMAGE);
         CLASSNAME_IMAGE_MAP.put(MobEnemy.class.getName(), MOB_ENEMY_IMAGE);
