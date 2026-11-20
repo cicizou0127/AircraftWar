@@ -1,6 +1,6 @@
 package edu.hitsz.aircraft;
 
-import edu.hitsz.application.Main;
+import edu.hitsz.application.GameConfig;
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.bullet.EnemyBullet;
 import edu.hitsz.strategy.ScatterShootStrategy;
@@ -52,11 +52,11 @@ public class AceEnemy extends AbstractAircraft implements EnemyProduct , EnemyOb
         }
         locationX += speedX;
         //左右边界反弹
-        if (locationX <= 0 || locationX >= Main.WINDOW_WIDTH) {
+        if (locationX <= 0 || locationX >= GameConfig.WINDOW_WIDTH) {
             speedX = -speedX;
         }
         //可左右移动
-        if (locationY >= Main.WINDOW_HEIGHT ) {
+        if (locationY >= GameConfig.WINDOW_HEIGHT ) {
             vanish();
         }
     }

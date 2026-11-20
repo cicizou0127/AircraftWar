@@ -1,7 +1,6 @@
 package edu.hitsz.aircraft;
 
-import edu.hitsz.application.Game;
-import edu.hitsz.application.Main;
+import edu.hitsz.application.GameConfig;
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.strategy.NoShootStrategy;
 import edu.hitsz.prop.observer.EnemyObserver;
@@ -29,7 +28,7 @@ public class MobEnemy extends AbstractAircraft implements EnemyProduct, EnemyObs
     public void forward() {
         super.forward();
         // 判定 y 轴向下飞行出界
-        if (locationY >= Main.WINDOW_HEIGHT ) {
+        if (locationY >= GameConfig.WINDOW_HEIGHT ) {
             vanish();
         }
     }

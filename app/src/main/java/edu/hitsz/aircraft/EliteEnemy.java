@@ -1,6 +1,6 @@
 package edu.hitsz.aircraft;
 
-import edu.hitsz.application.Main;
+import edu.hitsz.application.GameConfig;
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.bullet.EnemyBullet;
 import edu.hitsz.strategy.DirectShootStrategy;
@@ -50,7 +50,7 @@ public class EliteEnemy extends AbstractAircraft implements EnemyProduct, EnemyO
     public void forward() {
         super.forward();
         // 判定 y 轴向下飞行出界
-        if (locationY >= Main.WINDOW_HEIGHT ) {
+        if (locationY >= GameConfig.WINDOW_HEIGHT ) {
             vanish();
         }
     }

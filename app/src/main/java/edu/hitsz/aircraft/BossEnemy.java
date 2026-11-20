@@ -1,6 +1,6 @@
 package edu.hitsz.aircraft;
 
-import edu.hitsz.application.Main;
+import edu.hitsz.application.GameConfig;
 import edu.hitsz.bullet.BaseBullet;
 import edu.hitsz.strategy.CircleShootStrategy;
 import edu.hitsz.prop.observer.EnemyObserver;
@@ -35,7 +35,7 @@ public class BossEnemy extends AbstractAircraft implements EnemyProduct, EnemyOb
     public void forward() {
         // Boss只左右移动，不向下
         locationX += speedX;
-        if (locationX <= 50 || locationX >= Main.WINDOW_WIDTH - 50) {
+        if (locationX <= 50 || locationX >= GameConfig.WINDOW_WIDTH - 50) {
             speedX = -speedX;
         }
     }
