@@ -63,6 +63,20 @@ public class HeroAircraft extends AbstractAircraft {
         return shootStrategy.shoot(this);
     }
 
+    /**
+     * 复位到初始状态，供 BaseGame.resetGameState() 调用。
+     * 单例在 Activity 重建后仍是上一局的对象，不复位会带着血量为 0 的状态。
+     */
+    public void reset() {
+        this.locationX = 250;
+        this.locationY = 600;
+        this.hp = maxHp;
+        this.isValid = true;
+        this.setShootStrategy(new DirectShootStrategy());
+        this.shootNum = 1;
+        this.power = 30;
+    }
+
     //道具
     public int getShootNum() {
         return shootNum;
