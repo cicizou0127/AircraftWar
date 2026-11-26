@@ -6,6 +6,8 @@ import android.graphics.Canvas;
 import android.graphics.Color;
 import android.graphics.Paint;
 import android.graphics.Typeface;
+import android.os.Handler;
+import android.os.Message;
 import android.util.Log;
 import android.view.MotionEvent;
 import android.view.SurfaceHolder;
@@ -38,6 +40,7 @@ import edu.hitsz.music.MySoundPool;
 public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Callback, Runnable {
 
     private static final String TAG = "BaseGame";
+    public static final int MSG_GAME_OVER = 1;
 
     // ---------------- 线程与画布 ----------------
     private final SurfaceHolder holder;
@@ -81,6 +84,7 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
 
     private MyMediaPlayer mediaPlayer;
     private MySoundPool soundPool;
+    private volatile Handler gameHandler;
 
     public BaseGame(Context context) {
         super(context);
@@ -558,6 +562,27 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         props.removeIf(AbstractFlyingObject::notValid);
     }
 
+    public void setGameHandler(Handler gameHandler) {
+        this.gameHandler = gameHandler;
+    }
+
+    /**
+     * 将游戏结束事件发送到 GameActivity 所在的主线程。
+     * 分数通过 Message.arg1 传递。
+     */
+    private void sendGameOverMessage() {
+        Handler handler = gameHandler;
+
+        if (handler == null) {
+            return;
+        }
+
+        Message message = Message.obtain();
+        message.what = MSG_GAME_OVER;
+        message.arg1 = score;
+        handler.sendMessage(message);
+    }
+
     /**
      * 检查游戏是否结束。只置标志位，不碰 UI（子线程不能操作 UI）。
      */
@@ -571,6 +596,8 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
 
             playGameOverSound();
             saveScore(score);
+            sendGameOverMessage();
+
             Log.d(TAG, "game over, score=" + score);
         }
     }

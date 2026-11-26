@@ -2,8 +2,12 @@ package edu.hitsz;
 
 import android.content.Intent;
 import android.os.Bundle;
+import android.os.Handler;
+import android.os.Looper;
+import android.os.Message;
 import android.util.Log;
 import android.view.WindowManager;
+import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 
@@ -23,6 +27,7 @@ public class GameActivity extends AppCompatActivity {
     private BaseGame game;
     private String difficulty;
     private boolean musicEnabled;
+    private Handler gameHandler;
 
     @Override
     protected void onCreate(Bundle savedInstanceState) {
@@ -39,6 +44,9 @@ public class GameActivity extends AppCompatActivity {
 
         receiveParameters();
         createGame();
+
+        initGameHandler();
+        game.setGameHandler(gameHandler);
 
         game.initMediaPlayer(musicEnabled);
         game.initSoundPool(musicEnabled);
@@ -91,6 +99,33 @@ public class GameActivity extends AppCompatActivity {
         }
     }
 
+    private void initGameHandler() {
+        gameHandler = new Handler(
+                Looper.getMainLooper(),
+                this::handleGameMessage
+        );
+    }
+
+    private boolean handleGameMessage(Message message) {
+        if (message.what != BaseGame.MSG_GAME_OVER) {
+            return false;
+        }
+
+        int finalScore = message.arg1;
+
+        Log.d(TAG, "收到游戏结束消息，难度：" + difficulty
+                + "，最终得分：" + finalScore);
+
+        Toast.makeText(
+                this,
+                "游戏结束，得分：" + finalScore,
+                Toast.LENGTH_LONG
+        ).show();
+
+        // 下一任务在这里保存成绩并跳转到排行榜页面。
+        return true;
+    }
+
     @Override
     protected void onPause() {
         super.onPause();
@@ -112,8 +147,14 @@ public class GameActivity extends AppCompatActivity {
     @Override
     protected void onDestroy() {
         if (game != null) {
+            game.setGameHandler(null);
             game.releaseAudio();
             game = null;
+        }
+
+        if (gameHandler != null) {
+            gameHandler.removeCallbacksAndMessages(null);
+            gameHandler = null;
         }
 
         super.onDestroy();
