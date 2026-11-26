@@ -27,6 +27,7 @@ import edu.hitsz.prop.BaseProp;
 import edu.hitsz.prop.BombProp;
 import edu.hitsz.prop.observer.EnemyObserver;
 import edu.hitsz.prop.observer.PropSubject;
+import edu.hitsz.music.MyMediaPlayer;
 
 /**
  * 游戏基类：SurfaceView + 子线程游戏循环。
@@ -77,6 +78,8 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     protected int difficultyTimeCounter = 0;
     protected int bossHp = 100;
 
+    private MyMediaPlayer mediaPlayer;
+
     public BaseGame(Context context) {
         super(context);
         this.holder = getHolder();
@@ -93,6 +96,10 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         ImageManager.init(getContext().getApplicationContext());
         resetGameState();
         initGame();
+
+        if (mediaPlayer != null) {
+            mediaPlayer.startBgm();
+        }
 
         running = true;
         gameThread = new Thread(this, "GameThread");
@@ -317,6 +324,11 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         resetGameState();
         initGame();
         gameOverFlag = false;
+
+        if (mediaPlayer != null) {
+            mediaPlayer.restartBgm();
+        }
+
         Log.d(TAG, "restart");
     }
 
@@ -548,6 +560,11 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     private void checkResultAction() {
         if (heroAircraft.getHp() <= 0 && !gameOverFlag) {
             gameOverFlag = true;
+
+            if (mediaPlayer != null) {
+                mediaPlayer.stopAll();
+            }
+
             playGameOverSound();
             saveScore(score);
             Log.d(TAG, "game over, score=" + score);
@@ -568,10 +585,43 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     public void playGameOverSound() {
     }
 
+    public void initMediaPlayer(boolean musicEnabled) {
+        if (mediaPlayer == null) {
+            mediaPlayer = new MyMediaPlayer(getContext(), musicEnabled);
+        } else {
+            mediaPlayer.setMusicEnabled(musicEnabled);
+        }
+    }
+
     public void restartBGM() {
+        if (mediaPlayer != null) {
+            mediaPlayer.restartBgm();
+        }
     }
 
     public void playBossBGM() {
+        if (mediaPlayer != null) {
+            mediaPlayer.playBossBgm();
+        }
+    }
+
+    public void pauseAudio() {
+        if (mediaPlayer != null) {
+            mediaPlayer.pauseBgm();
+        }
+    }
+
+    public void resumeAudio() {
+        if (mediaPlayer != null && !gameOverFlag) {
+            mediaPlayer.resumeBgm();
+        }
+    }
+
+    public void releaseAudio() {
+        if (mediaPlayer != null) {
+            mediaPlayer.release();
+            mediaPlayer = null;
+        }
     }
 
     public void saveScore(int score) {

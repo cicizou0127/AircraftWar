@@ -40,6 +40,8 @@ public class GameActivity extends AppCompatActivity {
         receiveParameters();
         createGame();
 
+        game.initMediaPlayer(musicEnabled);
+
         setContentView(game);
 
         Log.d(TAG, "进入游戏，难度：" + difficulty
@@ -89,8 +91,30 @@ public class GameActivity extends AppCompatActivity {
     }
 
     @Override
+    protected void onPause() {
+        super.onPause();
+
+        if (game != null) {
+            game.pauseAudio();
+        }
+    }
+
+    @Override
+    protected void onResume() {
+        super.onResume();
+
+        if (game != null) {
+            game.resumeAudio();
+        }
+    }
+
+    @Override
     protected void onDestroy() {
+        if (game != null) {
+            game.releaseAudio();
+            game = null;
+        }
+
         super.onDestroy();
-        game = null;
     }
 }
