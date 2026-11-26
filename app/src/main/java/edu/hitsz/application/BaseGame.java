@@ -28,6 +28,7 @@ import edu.hitsz.prop.BombProp;
 import edu.hitsz.prop.observer.EnemyObserver;
 import edu.hitsz.prop.observer.PropSubject;
 import edu.hitsz.music.MyMediaPlayer;
+import edu.hitsz.music.MySoundPool;
 
 /**
  * 游戏基类：SurfaceView + 子线程游戏循环。
@@ -79,6 +80,7 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
     protected int bossHp = 100;
 
     private MyMediaPlayer mediaPlayer;
+    private MySoundPool soundPool;
 
     public BaseGame(Context context) {
         super(context);
@@ -398,6 +400,7 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
             if (heroAircraft.crash(bullet)) {
                 heroAircraft.decreaseHp(bullet.getPower());
                 bullet.vanish();
+                playHitSound();
             }
         }
 
@@ -536,9 +539,10 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
                     }
                 }
 
-                playPropSound();
                 if (prop instanceof BombProp) {
                     playBombSound();
+                } else {
+                    playPropSound();
                 }
             }
         }
@@ -571,18 +575,30 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         }
     }
 
-    // ================= 音效与存档：本实验空实现，实验三 / 四填内容 =================
+    // ================= 音效与存档 =================
 
     public void playHitSound() {
+        if (soundPool != null) {
+            soundPool.playHit();
+        }
     }
 
     public void playPropSound() {
+        if (soundPool != null) {
+            soundPool.playSupply();
+        }
     }
 
     public void playBombSound() {
+        if (soundPool != null) {
+            soundPool.playBomb();
+        }
     }
 
     public void playGameOverSound() {
+        if (soundPool != null) {
+            soundPool.playGameOver();
+        }
     }
 
     public void initMediaPlayer(boolean musicEnabled) {
@@ -590,6 +606,14 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
             mediaPlayer = new MyMediaPlayer(getContext(), musicEnabled);
         } else {
             mediaPlayer.setMusicEnabled(musicEnabled);
+        }
+    }
+
+    public void initSoundPool(boolean musicEnabled) {
+        if (soundPool == null) {
+            soundPool = new MySoundPool(getContext(), musicEnabled);
+        } else {
+            soundPool.setMusicEnabled(musicEnabled);
         }
     }
 
@@ -609,11 +633,23 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         if (mediaPlayer != null) {
             mediaPlayer.pauseBgm();
         }
+
+        if (soundPool != null) {
+            soundPool.pauseAll();
+        }
     }
 
     public void resumeAudio() {
-        if (mediaPlayer != null && !gameOverFlag) {
+        if (gameOverFlag) {
+            return;
+        }
+
+        if (mediaPlayer != null) {
             mediaPlayer.resumeBgm();
+        }
+
+        if (soundPool != null) {
+            soundPool.resumeAll();
         }
     }
 
@@ -621,6 +657,11 @@ public abstract class BaseGame extends SurfaceView implements SurfaceHolder.Call
         if (mediaPlayer != null) {
             mediaPlayer.release();
             mediaPlayer = null;
+        }
+
+        if (soundPool != null) {
+            soundPool.release();
+            soundPool = null;
         }
     }
 

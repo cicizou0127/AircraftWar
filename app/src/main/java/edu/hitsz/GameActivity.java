@@ -41,6 +41,7 @@ public class GameActivity extends AppCompatActivity {
         createGame();
 
         game.initMediaPlayer(musicEnabled);
+        game.initSoundPool(musicEnabled);
 
         setContentView(game);
 
