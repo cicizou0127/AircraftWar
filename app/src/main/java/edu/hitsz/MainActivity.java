@@ -1,9 +1,9 @@
 package edu.hitsz;
 
+import android.content.Intent;
 import android.content.SharedPreferences;
 import android.os.Bundle;
 import android.util.Log;
-import android.widget.Toast;
 
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
@@ -11,6 +11,11 @@ import androidx.appcompat.widget.SwitchCompat;
 public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "MainActivity";
+
+    public static final String EXTRA_DIFFICULTY =
+            "edu.hitsz.extra.DIFFICULTY";
+    public static final String EXTRA_MUSIC_ENABLED =
+            "edu.hitsz.extra.MUSIC_ENABLED";
 
     private static final String PREFS_NAME = "game_settings";
     private static final String KEY_MUSIC_ENABLED = "music_enabled";
@@ -40,32 +45,27 @@ public class MainActivity extends AppCompatActivity {
         });
 
         findViewById(R.id.btnEasy).setOnClickListener(v -> {
-            onDifficultySelected("easy", "简单模式");
+            onDifficultySelected("easy");
         });
 
         findViewById(R.id.btnNormal).setOnClickListener(v -> {
-            onDifficultySelected("normal", "普通模式");
+            onDifficultySelected("normal");
         });
 
         findViewById(R.id.btnHard).setOnClickListener(v -> {
-            onDifficultySelected("hard", "困难模式");
+            onDifficultySelected("hard");
         });
     }
 
-    private void onDifficultySelected(String difficulty, String difficultyName) {
+    private void onDifficultySelected(String difficulty) {
         boolean musicEnabled = switchMusic.isChecked();
 
         Log.d(TAG, "选择难度：" + difficulty
                 + "，音乐开关：" + musicEnabled);
 
-        Toast.makeText(
-                this,
-                "已选择" + difficultyName
-                        + "，音乐" + (musicEnabled ? "开启" : "关闭"),
-                Toast.LENGTH_SHORT
-        ).show();
-
-        // 下一任务在这里创建 Intent，跳转到 GameActivity。
-        // 当前任务只验证难度按钮和音乐开关。
+        Intent intent = new Intent(this, GameActivity.class);
+        intent.putExtra(EXTRA_DIFFICULTY, difficulty);
+        intent.putExtra(EXTRA_MUSIC_ENABLED, musicEnabled);
+        startActivity(intent);
     }
 }
