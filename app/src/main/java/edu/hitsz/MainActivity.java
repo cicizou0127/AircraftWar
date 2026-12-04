@@ -8,6 +8,10 @@ import android.util.Log;
 import androidx.appcompat.app.AppCompatActivity;
 import androidx.appcompat.widget.SwitchCompat;
 
+import android.app.AlertDialog;
+
+import edu.hitsz.util.DifficultyUtil;
+
 public class MainActivity extends AppCompatActivity {
 
     private static final String TAG = "MainActivity";
@@ -55,7 +59,22 @@ public class MainActivity extends AppCompatActivity {
         findViewById(R.id.btnHard).setOnClickListener(v -> {
             onDifficultySelected("hard");
         });
+
+        findViewById(R.id.btnRank).setOnClickListener(v -> showRankChooser());
     }
+
+    /** 弹窗让用户选要查看哪个难度的排行榜 */
+    private void showRankChooser() {
+        new AlertDialog.Builder(this)
+                .setTitle("查看哪个排行榜？")
+                .setItems(DifficultyUtil.ALL_NAMES, (dialog, which) -> {
+                    Intent intent = new Intent(MainActivity.this, RankActivity.class);
+                    intent.putExtra(RankActivity.EXTRA_DIFFICULTY, DifficultyUtil.ALL[which]);
+                    startActivity(intent);
+                })
+                .show();
+    }
+
 
     private void onDifficultySelected(String difficulty) {
         boolean musicEnabled = switchMusic.isChecked();

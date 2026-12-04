@@ -29,6 +29,10 @@
             android:exported="false"
             android:screenOrientation="portrait"
             android:configChanges="orientation|screenSize|keyboardHidden" />
+
+        <activity
+            android:name=".RankActivity"
+            android:exported="false" />
     </application>
 
 </manifest>
